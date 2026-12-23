@@ -79,6 +79,15 @@
      <string>&amp;Playback</string>
     </property>
     <addaction name="actionPlayPause"/>
+    <addaction name="separator"/>
+    <addaction name="actionBackward_1s"/>
+    <addaction name="actionForward_1s"/>
+    <addaction name="separator"/>
+    <addaction name="actionBackward_5s"/>
+    <addaction name="actionForward_5s"/>
+    <addaction name="separator"/>
+    <addaction name="actionBackward_1min"/>
+    <addaction name="actionForward_1min"/>
    </widget>
    <addaction name="menuFile"/>
    <addaction name="menu_Playback"/>
@@ -106,6 +115,54 @@
    </property>
    <property name="shortcut">
     <string>F1</string>
+   </property>
+  </action>
+  <action name="actionBackward_1s">
+   <property name="text">
+    <string>Backward 1s. (&amp;Q)</string>
+   </property>
+   <property name="shortcut">
+    <string>F2</string>
+   </property>
+  </action>
+  <action name="actionForward_1s">
+   <property name="text">
+    <string>Forward 1s. (&amp;W)</string>
+   </property>
+   <property name="shortcut">
+    <string>F3</string>
+   </property>
+  </action>
+  <action name="actionBackward_5s">
+   <property name="text">
+    <string>Backward 5s. (&amp;A)</string>
+   </property>
+   <property name="shortcut">
+    <string>F4</string>
+   </property>
+  </action>
+  <action name="actionForward_5s">
+   <property name="text">
+    <string>Forward 5s. (&amp;S)</string>
+   </property>
+   <property name="shortcut">
+    <string>F5</string>
+   </property>
+  </action>
+  <action name="actionBackward_1min">
+   <property name="text">
+    <string>Backward 1min. (&amp;Z)</string>
+   </property>
+   <property name="shortcut">
+    <string>F6</string>
+   </property>
+  </action>
+  <action name="actionForward_1min">
+   <property name="text">
+    <string>Forward 1min. (&amp;X)</string>
+   </property>
+   <property name="shortcut">
+    <string>F7</string>
    </property>
   </action>
  </widget>

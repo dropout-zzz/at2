@@ -2,6 +2,7 @@
 import argparse
 from typing import override
 import traceback
+import functools
 
 from PySide6 import QtCore
 from PySide6.QtCore import QUrl, QTimer
@@ -89,6 +90,12 @@ class MainWindow(QMainWindow):
     self.__resume_after_drag = False
 
     self.__mov.at2_get_mp().errorOccurred.connect(self.__on_media_error)
+
+    for a, b, n in ((self.__ui.actionBackward_1s, self.__ui.actionForward_1s, 1 * 1000),
+                    (self.__ui.actionBackward_5s, self.__ui.actionForward_5s, 5 * 1000),
+                    (self.__ui.actionBackward_1min, self.__ui.actionForward_1min, 60 * 1000)):
+      a.triggered.connect(functools.partial(self.__seek_backward, n))
+      b.triggered.connect(functools.partial(self.__seek_forward, n))
 
   @override
   def closeEvent(self, event: QCloseEvent):
@@ -208,6 +215,12 @@ class MainWindow(QMainWindow):
   def __on_tick(self):
     if self.__ui.horizontalSlider.value() != self.__mov.at2_get_mp().position():
       self.__seek_to_slider()
+
+  def __seek_backward(self, n: int):
+    self.__mov.at2_get_mp().setPosition(max(0, self.__mov.at2_get_mp().position() - n))
+
+  def __seek_forward(self, n: int):
+    self.__mov.at2_get_mp().setPosition(min(self.__mov.at2_get_mp().duration(), self.__mov.at2_get_mp().position() + n))
 
   @QtCore.Slot(QMediaPlayer.Error, str)
   def __on_media_error(self, error: QMediaPlayer, errorString: str):
