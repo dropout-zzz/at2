@@ -1,6 +1,7 @@
 #!/usr/bin/env python
 import argparse
 
+from PySide6.QtGui import QTextCursor
 from PySide6.QtWidgets import QMainWindow, QApplication, QMessageBox
 
 from ui_player import Ui_MainWindow
@@ -19,6 +20,10 @@ class MainWindow(QMainWindow):
       raise
 
     self.__ui.plainTextEdit.setPlainText(txt)
+
+    cur = self.__ui.plainTextEdit.textCursor()
+    cur.movePosition(QTextCursor.MoveOperation.End)
+    self.__ui.plainTextEdit.setTextCursor(cur)
 
 def main():
   ap = argparse.ArgumentParser()
