@@ -3,7 +3,7 @@ import argparse
 
 from PySide6 import QtCore
 from PySide6.QtGui import QTextCursor, QFont, QKeySequence
-from PySide6.QtWidgets import QMainWindow, QApplication, QMessageBox, QStyle
+from PySide6.QtWidgets import QMainWindow, QApplication, QMessageBox, QStyle, QLabel
 
 from ui_player import Ui_MainWindow
 
@@ -41,6 +41,17 @@ class MainWindow(QMainWindow):
 
     self.__ui.plainTextEdit.textChanged.connect(self.__on_text_changed)
 
+    self.__lbl_unsaved = QLabel('UNSAVED')
+    self.__lbl_unsaved.setVisible(False)
+    self.__ui.statusbar.addWidget(self.__lbl_unsaved)
+
+    self.__ui.statusbar.messageChanged.connect(self.__handle_status_bar_msg)
+
+  @QtCore.Slot(str)
+  def __handle_status_bar_msg(self, msg: str):
+    if self.isWindowModified() or self.__lbl_unsaved.isVisible():
+      self.__lbl_unsaved.setVisible(msg == '')
+
   @QtCore.Slot()
   def __do_save(self):
     try:
@@ -51,11 +62,15 @@ class MainWindow(QMainWindow):
     else:
       self.__ui.actionSave.setEnabled(False)
       self.setWindowModified(False)
+      self.__lbl_unsaved.setVisible(False)
+      self.__ui.statusbar.showMessage('Saved document', timeout=2000)
+      print('saved text file')
 
   @QtCore.Slot()
   def __on_text_changed(self):
     self.__ui.actionSave.setEnabled(True)
     self.setWindowModified(True)
+    self.__lbl_unsaved.setVisible(self.__ui.statusbar.currentMessage() == '')
 
 def main():
   ap = argparse.ArgumentParser()
