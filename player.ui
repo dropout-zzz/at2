@@ -118,6 +118,9 @@
    </property>
   </action>
   <action name="actionBackward_1s">
+   <property name="enabled">
+    <bool>false</bool>
+   </property>
    <property name="icon">
     <iconset theme="QIcon::ThemeIcon::MediaSeekBackward"/>
    </property>
@@ -129,6 +132,9 @@
    </property>
   </action>
   <action name="actionForward_1s">
+   <property name="enabled">
+    <bool>false</bool>
+   </property>
    <property name="icon">
     <iconset theme="QIcon::ThemeIcon::MediaSeekForward"/>
    </property>
@@ -140,6 +146,9 @@
    </property>
   </action>
   <action name="actionBackward_5s">
+   <property name="enabled">
+    <bool>false</bool>
+   </property>
    <property name="icon">
     <iconset theme="QIcon::ThemeIcon::MediaSeekBackward"/>
    </property>
@@ -151,6 +160,9 @@
    </property>
   </action>
   <action name="actionForward_5s">
+   <property name="enabled">
+    <bool>false</bool>
+   </property>
    <property name="icon">
     <iconset theme="QIcon::ThemeIcon::MediaSeekForward"/>
    </property>
@@ -162,6 +174,9 @@
    </property>
   </action>
   <action name="actionBackward_1min">
+   <property name="enabled">
+    <bool>false</bool>
+   </property>
    <property name="icon">
     <iconset theme="QIcon::ThemeIcon::MediaSeekBackward"/>
    </property>
@@ -173,6 +188,9 @@
    </property>
   </action>
   <action name="actionForward_1min">
+   <property name="enabled">
+    <bool>false</bool>
+   </property>
    <property name="icon">
     <iconset theme="QIcon::ThemeIcon::MediaSeekForward"/>
    </property>
