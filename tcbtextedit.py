@@ -5,14 +5,37 @@
 # For working, more handy way is to use `player.py` shipped in AT2.
 
 from typing import override
+import re
 
 from PySide6.QtCore import Qt
-from PySide6.QtGui import QKeyEvent, QTextCursor
+from PySide6.QtGui import QKeyEvent, QTextCursor, QSyntaxHighlighter, QTextDocument, QTextCharFormat, QColorConstants, QFont
 from PySide6.QtWidgets import QPlainTextEdit, QWidget
+
+TCB_TOKS = ('[sc]', '[nr]', '[ed]')
+
+class TcbHighlighter(QSyntaxHighlighter):
+  def __init__(self, document: QTextDocument):
+    QSyntaxHighlighter.__init__(self, document)
+
+    self.__tok_pattern = re.compile('|'.join(map(re.escape, TCB_TOKS)))
+
+    self.__stylish_tok = QTextCharFormat()
+    self.__stylish_tok.setForeground(QColorConstants.Magenta)
+    self.__stylish_tok.setFontItalic(True)
+    self.__stylish_tok.setFontWeight(QFont.Weight.Bold)
+    self.__stylish_tok.setFontFamily('Arial')
+    self.__stylish_tok.setFontPointSize(15)
+
+  @override
+  def highlightBlock(self, text: str):
+    if (m := self.__tok_pattern.fullmatch(text)) is not None:
+      self.setFormat(0, len(m.group(0)), self.__stylish_tok)
 
 class TcbTextEdit(QPlainTextEdit):
   def __init__(self, parent: QWidget | None = None):
     QPlainTextEdit.__init__(self, parent)
+
+    self.__syntax = TcbHighlighter(self.document())
 
   @override
   def keyPressEvent(self, event: QKeyEvent):
