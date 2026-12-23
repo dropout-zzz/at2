@@ -13,6 +13,8 @@ class MainWindow(QMainWindow):
     self.__ui = Ui_MainWindow()
     self.__ui.setupUi(self)
 
+    self.setWindowTitle(f'[*] {file_path}')
+
     self.__ui.actionSave.setIcon(self.style().standardPixmap(QStyle.StandardPixmap.SP_DialogSaveButton))
     self.__ui.actionSave.setShortcut(QKeySequence.StandardKey.Save)
     self.__ui.actionSave.triggered.connect(self.__do_save)
@@ -48,10 +50,12 @@ class MainWindow(QMainWindow):
       QMessageBox.warning(self, None, f'Save failed: {e.strerror}')
     else:
       self.__ui.actionSave.setEnabled(False)
+      self.setWindowModified(False)
 
   @QtCore.Slot()
   def __on_text_changed(self):
     self.__ui.actionSave.setEnabled(True)
+    self.setWindowModified(True)
 
 def main():
   ap = argparse.ArgumentParser()
