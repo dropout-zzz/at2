@@ -37,6 +37,8 @@ class MainWindow(QMainWindow):
 
     self.__file_path = file_path
 
+    self.__ui.plainTextEdit.textChanged.connect(self.__on_text_changed)
+
   @QtCore.Slot()
   def __do_save(self):
     try:
@@ -44,6 +46,12 @@ class MainWindow(QMainWindow):
         f.write(self.__ui.plainTextEdit.toPlainText())
     except OSError as e:
       QMessageBox.warning(self, None, f'Save failed: {e.strerror}')
+    else:
+      self.__ui.actionSave.setEnabled(False)
+
+  @QtCore.Slot()
+  def __on_text_changed(self):
+    self.__ui.actionSave.setEnabled(True)
 
 def main():
   ap = argparse.ArgumentParser()

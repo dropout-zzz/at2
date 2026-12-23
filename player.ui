@@ -36,6 +36,9 @@
   </widget>
   <widget class="QStatusBar" name="statusbar"/>
   <action name="actionSave">
+   <property name="enabled">
+    <bool>false</bool>
+   </property>
    <property name="text">
     <string>&amp;Save</string>
    </property>
