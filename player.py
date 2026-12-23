@@ -59,6 +59,7 @@ class MainWindow(QMainWindow):
         f.write(self.__ui.plainTextEdit.toPlainText())
     except OSError as e:
       QMessageBox.warning(self, None, f'Save failed: {e.strerror}')
+      traceback.print_exc()
     else:
       self.__ui.actionSave.setEnabled(False)
       self.setWindowModified(False)
