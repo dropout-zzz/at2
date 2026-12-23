@@ -13,7 +13,7 @@
   <widget class="QWidget" name="centralwidget">
    <layout class="QVBoxLayout" name="verticalLayout">
     <item>
-     <widget class="QPlainTextEdit" name="plainTextEdit">
+     <widget class="TcbTextEdit" name="plainTextEdit">
       <property name="font">
        <font>
         <family>Noto Serif CJK JP</family>
@@ -202,6 +202,13 @@
    </property>
   </action>
  </widget>
+ <customwidgets>
+  <customwidget>
+   <class>TcbTextEdit</class>
+   <extends>QPlainTextEdit</extends>
+   <header>tcbtextedit</header>
+  </customwidget>
+ </customwidgets>
  <resources/>
  <connections/>
 </ui>
