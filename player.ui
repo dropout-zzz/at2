@@ -118,6 +118,9 @@
    </property>
   </action>
   <action name="actionBackward_1s">
+   <property name="icon">
+    <iconset theme="QIcon::ThemeIcon::MediaSeekBackward"/>
+   </property>
    <property name="text">
     <string>Backward 1s. (&amp;Q)</string>
    </property>
@@ -126,6 +129,9 @@
    </property>
   </action>
   <action name="actionForward_1s">
+   <property name="icon">
+    <iconset theme="QIcon::ThemeIcon::MediaSeekForward"/>
+   </property>
    <property name="text">
     <string>Forward 1s. (&amp;W)</string>
    </property>
@@ -134,6 +140,9 @@
    </property>
   </action>
   <action name="actionBackward_5s">
+   <property name="icon">
+    <iconset theme="QIcon::ThemeIcon::MediaSeekBackward"/>
+   </property>
    <property name="text">
     <string>Backward 5s. (&amp;A)</string>
    </property>
@@ -142,6 +151,9 @@
    </property>
   </action>
   <action name="actionForward_5s">
+   <property name="icon">
+    <iconset theme="QIcon::ThemeIcon::MediaSeekForward"/>
+   </property>
    <property name="text">
     <string>Forward 5s. (&amp;S)</string>
    </property>
@@ -150,6 +162,9 @@
    </property>
   </action>
   <action name="actionBackward_1min">
+   <property name="icon">
+    <iconset theme="QIcon::ThemeIcon::MediaSeekBackward"/>
+   </property>
    <property name="text">
     <string>Backward 1min. (&amp;Z)</string>
    </property>
@@ -158,6 +173,9 @@
    </property>
   </action>
   <action name="actionForward_1min">
+   <property name="icon">
+    <iconset theme="QIcon::ThemeIcon::MediaSeekForward"/>
+   </property>
    <property name="text">
     <string>Forward 1min. (&amp;X)</string>
    </property>
