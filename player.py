@@ -4,7 +4,7 @@ from typing import override
 import traceback
 
 from PySide6 import QtCore
-from PySide6.QtGui import QTextCursor, QFont, QKeySequence, QCloseEvent
+from PySide6.QtGui import QTextCursor, QFont, QKeySequence, QCloseEvent, QIcon
 from PySide6.QtWidgets import QMainWindow, QApplication, QMessageBox, QStyle, QLabel
 
 from ui_player import Ui_MainWindow
@@ -20,6 +20,10 @@ class MainWindow(QMainWindow):
     self.__ui.actionSave.setIcon(self.style().standardPixmap(QStyle.StandardPixmap.SP_DialogSaveButton))
     self.__ui.actionSave.setShortcut(QKeySequence.StandardKey.Save)
     self.__ui.actionSave.triggered.connect(self.__do_save)
+
+    self.__ui.actionQuit.setIcon(QIcon.fromTheme(QIcon.ThemeIcon.ApplicationExit))
+    self.__ui.actionQuit.setShortcut(QKeySequence.StandardKey.Quit)
+    self.__ui.actionQuit.triggered.connect(self.__do_quit)
 
     fnt = QFont()
     fnt.setFamily('Noto Serif CJK JP')
@@ -71,6 +75,10 @@ class MainWindow(QMainWindow):
   def __handle_status_bar_msg(self, msg: str):
     if self.isWindowModified() or self.__lbl_unsaved.isVisible():
       self.__lbl_unsaved.setVisible(msg == '')
+
+  @QtCore.Slot()
+  def __do_quit(self):
+    self.close()
 
   @QtCore.Slot()
   def __do_save(self):
