@@ -4,7 +4,7 @@ from typing import override
 import traceback
 
 from PySide6 import QtCore
-from PySide6.QtCore import QUrl
+from PySide6.QtCore import QUrl, QTimer
 from PySide6.QtGui import QTextCursor, QKeySequence, QCloseEvent, QIcon
 from PySide6.QtWidgets import QMainWindow, QApplication, QMessageBox, QStyle, QLabel
 from PySide6.QtMultimedia import QMediaPlayer, QAudioOutput
@@ -78,7 +78,15 @@ class MainWindow(QMainWindow):
 
     self.__ui.actionPlayPause.triggered.connect(self.__do_play_pause)
     self.__mov.at2_get_mp().playingChanged.connect(self.__handle_play_state_change)
+    self.__mov.at2_get_mp().durationChanged.connect(self.__handle_duration_change)
     self.__mov.at2_get_mp().positionChanged.connect(self.__handle_playback_progress)
+    self.__ui.horizontalSlider.sliderPressed.connect(self.__on_start_drag)
+    self.__ui.horizontalSlider.sliderReleased.connect(self.__on_stop_drag)
+    self.__ui.horizontalSlider.sliderMoved.connect(self.__on_drag)
+    self.__ui.horizontalSlider.valueChanged.connect(self.__on_tick)
+    self.__drag_timer = QTimer(self, interval=500)
+    self.__drag_timer.timeout.connect(self.__drag_timer_fired)
+    self.__resume_after_drag = False
 
     self.__mov.at2_get_mp().errorOccurred.connect(self.__on_media_error)
 
@@ -140,7 +148,11 @@ class MainWindow(QMainWindow):
       self.__mov.at2_get_mp().play()
 
   def __update_playback_indicator(self):
-    self.__ui.labelPlaybackIndicator.setText(f'{"▶️" if self.__mov.at2_get_mp().isPlaying() else "⏸️"} {format_ts(self.__mov.at2_get_mp().position())} / {format_ts(self.__mov.at2_get_mp().duration())}')
+    if self.__ui.horizontalSlider.isSliderDown():
+      x = self.__ui.horizontalSlider.sliderPosition()
+    else:
+      x = self.__mov.at2_get_mp().position()
+    self.__ui.labelPlaybackIndicator.setText(f'{"▶️" if self.__mov.at2_get_mp().isPlaying() else "⏸️"} {format_ts(x)} / {format_ts(self.__mov.at2_get_mp().duration())}')
 
   @QtCore.Slot(bool)
   def __handle_play_state_change(self, playing: bool):
@@ -153,9 +165,48 @@ class MainWindow(QMainWindow):
       self.__ui.actionPlayPause.setText('&Play')
       self.__ui.actionPlayPause.setIcon(QIcon.fromTheme(QIcon.ThemeIcon.MediaPlaybackStart))
 
-  @QtCore.Slot()
-  def __handle_playback_progress(self):
+  @QtCore.Slot(int)
+  def __handle_duration_change(self, duration: int):
+    self.__ui.horizontalSlider.setMaximum(duration)
     self.__update_playback_indicator()
+
+  @QtCore.Slot(int)
+  def __handle_playback_progress(self, position: int):
+    if not self.__ui.horizontalSlider.isSliderDown():
+      self.__update_playback_indicator()
+      self.__ui.horizontalSlider.setValue(position)
+
+  @QtCore.Slot()
+  def __on_drag(self):
+    self.__update_playback_indicator()
+
+  @QtCore.Slot()
+  def __on_start_drag(self):
+    if self.__mov.at2_get_mp().isPlaying():
+      self.__resume_after_drag = True
+      self.__mov.at2_get_mp().pause()
+    else:
+      self.__resume_after_drag = False
+    self.__drag_timer.start()
+
+  def __seek_to_slider(self):
+    self.__mov.at2_get_mp().setPosition(self.__ui.horizontalSlider.sliderPosition())
+
+  @QtCore.Slot()
+  def __drag_timer_fired(self):
+    self.__seek_to_slider()
+
+  @QtCore.Slot()
+  def __on_stop_drag(self):
+    self.__drag_timer.stop()
+    self.__seek_to_slider()
+    if self.__resume_after_drag:
+      self.__mov.at2_get_mp().play()
+
+  @QtCore.Slot()
+  def __on_tick(self):
+    if self.__ui.horizontalSlider.value() != self.__mov.at2_get_mp().position():
+      self.__seek_to_slider()
 
   @QtCore.Slot(QMediaPlayer.Error, str)
   def __on_media_error(self, error: QMediaPlayer, errorString: str):

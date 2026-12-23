@@ -31,6 +31,28 @@
         </property>
        </widget>
       </item>
+      <item>
+       <widget class="QSlider" name="horizontalSlider">
+        <property name="singleStep">
+         <number>1000</number>
+        </property>
+        <property name="pageStep">
+         <number>5000</number>
+        </property>
+        <property name="tracking">
+         <bool>false</bool>
+        </property>
+        <property name="orientation">
+         <enum>Qt::Orientation::Horizontal</enum>
+        </property>
+        <property name="tickPosition">
+         <enum>QSlider::TickPosition::TicksAbove</enum>
+        </property>
+        <property name="tickInterval">
+         <number>60000</number>
+        </property>
+       </widget>
+      </item>
      </layout>
     </item>
    </layout>
