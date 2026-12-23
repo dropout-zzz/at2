@@ -16,9 +16,7 @@ class TcbTextEdit(QPlainTextEdit):
 
     match event.key():
       case Qt.Key.Key_BracketLeft:
-        cur = self.textCursor()
-        cur.insertText('[]')
-        cur.movePosition(QTextCursor.MoveOperation.Left)
-        self.setTextCursor(cur)
+        self.insertPlainText('[]')
+        self.moveCursor(QTextCursor.MoveOperation.Left)
       case _:
         QPlainTextEdit.keyPressEvent(self, event)

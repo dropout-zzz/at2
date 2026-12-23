@@ -81,10 +81,7 @@ class MainWindow(QMainWindow):
       raise
 
     self.__ui.plainTextEdit.setPlainText(txt)
-
-    cur = self.__ui.plainTextEdit.textCursor()
-    cur.movePosition(QTextCursor.MoveOperation.End)
-    self.__ui.plainTextEdit.setTextCursor(cur)
+    self.__ui.plainTextEdit.moveCursor(QTextCursor.MoveOperation.End)
 
     self.__file_path = file_path
 
