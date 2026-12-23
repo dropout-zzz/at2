@@ -4,13 +4,33 @@ from typing import override
 import traceback
 
 from PySide6 import QtCore
+from PySide6.QtCore import QUrl
 from PySide6.QtGui import QTextCursor, QFont, QKeySequence, QCloseEvent, QIcon
 from PySide6.QtWidgets import QMainWindow, QApplication, QMessageBox, QStyle, QLabel
+from PySide6.QtMultimedia import QMediaPlayer, QAudioOutput
+from PySide6.QtMultimediaWidgets import QVideoWidget
 
 from ui_player import Ui_MainWindow
 
+class MovieWindow(QVideoWidget):
+  def __init__(self, video_path: str):
+    QVideoWidget.__init__(self)
+    self.resize(640, 360)
+    self.setWindowTitle('Video output')
+
+    self.__ao = QAudioOutput(self)
+    self.__mp = QMediaPlayer(self, audioOutput=self.__ao, videoOutput=self, source=QUrl.fromLocalFile(video_path))
+
+  @override
+  def closeEvent(self, event: QCloseEvent):
+    self.__mp.stop()
+    QVideoWidget.closeEvent(self, event)
+
+  def at2_get_mp(self) -> QMediaPlayer:
+    return self.__mp
+
 class MainWindow(QMainWindow):
-  def __init__(self, file_path: str):
+  def __init__(self, file_path: str, mov: MovieWindow):
     QMainWindow.__init__(self)
     self.__ui = Ui_MainWindow()
     self.__ui.setupUi(self)
@@ -53,10 +73,18 @@ class MainWindow(QMainWindow):
 
     self.__ui.statusbar.messageChanged.connect(self.__handle_status_bar_msg)
 
+    self.__mov = mov
+
+    self.__ui.actionPlayPause.triggered.connect(self.__do_play_pause)
+    self.__mov.at2_get_mp().playingChanged.connect(self.__handle_play_state_change)
+
+    self.__mov.at2_get_mp().errorOccurred.connect(self.__on_media_error)
+
   @override
   def closeEvent(self, event: QCloseEvent):
     if not self.isWindowModified():
       print('quitting player window')
+      self.__mov.close()
       QMainWindow.closeEvent(self, event)
       return
 
@@ -65,6 +93,7 @@ class MainWindow(QMainWindow):
     btn = QMessageBox.question(self, None, 'You will LOSE your UNSAVED MODIFICATION, do you want to quit?', defaultButton=QMessageBox.StandardButton.No)
     if btn == QMessageBox.StandardButton.Yes:
       print('quit with unsaved changes')
+      self.__mov.close()
       event.accept()
     else:
       print('user canceled quit')
@@ -101,15 +130,39 @@ class MainWindow(QMainWindow):
     self.setWindowModified(True)
     self.__lbl_unsaved.setVisible(self.__ui.statusbar.currentMessage() == '')
 
+  @QtCore.Slot()
+  def __do_play_pause(self):
+    if self.__mov.at2_get_mp().isPlaying():
+      self.__mov.at2_get_mp().pause()
+    else:
+      self.__mov.at2_get_mp().play()
+
+  @QtCore.Slot(bool)
+  def __handle_play_state_change(self, playing: bool):
+    if playing:
+      self.__ui.actionPlayPause.setText('&Pause')
+      self.__ui.actionPlayPause.setIcon(QIcon.fromTheme(QIcon.ThemeIcon.MediaPlaybackPause))
+    else:
+      self.__ui.actionPlayPause.setText('&Play')
+      self.__ui.actionPlayPause.setIcon(QIcon.fromTheme(QIcon.ThemeIcon.MediaPlaybackStart))
+
+  @QtCore.Slot(QMediaPlayer.Error, str)
+  def __on_media_error(self, error: QMediaPlayer, errorString: str):
+    QMessageBox.warning(self, None, f'Media error: {errorString}')
+
 def main():
   ap = argparse.ArgumentParser()
+  ap.add_argument('VIDEO_FILE')
   ap.add_argument('TEXT_FILE')
   args = ap.parse_args()
 
   app = QApplication()
   app.setApplicationDisplayName('AT2 Transcription Tool')
 
-  wind = MainWindow(args.TEXT_FILE)
+  mov = MovieWindow(args.VIDEO_FILE)
+  mov.show()
+
+  wind = MainWindow(args.TEXT_FILE, mov)
   wind.show()
 
   app.exec()
