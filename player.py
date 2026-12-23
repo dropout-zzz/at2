@@ -213,6 +213,7 @@ class MainWindow(QMainWindow):
 
   @QtCore.Slot()
   def __on_tick(self):
+    # XXX: connecting actionTriggered(int) is better than this hack
     if self.__ui.horizontalSlider.value() != self.__mov.at2_get_mp().position():
       self.__seek_to_slider()
 
