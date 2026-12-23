@@ -5,8 +5,8 @@ import traceback
 import functools
 
 from PySide6 import QtCore
-from PySide6.QtCore import QUrl, QTimer
-from PySide6.QtGui import QTextCursor, QKeySequence, QCloseEvent, QIcon
+from PySide6.QtCore import QUrl, QTimer, Qt
+from PySide6.QtGui import QTextCursor, QKeySequence, QCloseEvent, QIcon, QMouseEvent
 from PySide6.QtWidgets import QMainWindow, QApplication, QMessageBox, QStyle, QLabel
 from PySide6.QtMultimedia import QMediaPlayer, QAudioOutput
 from PySide6.QtMultimediaWidgets import QVideoWidget
@@ -27,8 +27,22 @@ class MovieWindow(QVideoWidget):
     self.__mp.stop()
     QVideoWidget.closeEvent(self, event)
 
+  @override
+  def mousePressEvent(self, event: QMouseEvent):
+    if event.button() == Qt.MouseButton.RightButton:
+      event.accept()
+      self.at2_toggle_play()
+      return
+    QVideoWidget.mousePressEvent(self, event)
+
   def at2_get_mp(self) -> QMediaPlayer:
     return self.__mp
+
+  def at2_toggle_play(self):
+    if self.__mp.isPlaying():
+      self.__mp.pause()
+    else:
+      self.__mp.play()
 
 def format_ts(ts: int) -> str:
   tmp, ms = divmod(ts, 1000)
@@ -149,10 +163,7 @@ class MainWindow(QMainWindow):
 
   @QtCore.Slot()
   def __do_play_pause(self):
-    if self.__mov.at2_get_mp().isPlaying():
-      self.__mov.at2_get_mp().pause()
-    else:
-      self.__mov.at2_get_mp().play()
+    self.__mov.at2_toggle_play()
 
   def __update_playback_indicator(self):
     if self.__ui.horizontalSlider.isSliderDown():
