@@ -1,4 +1,10 @@
 #!/usr/bin/env python
+#
+# An efficient transcription editor for AT2.
+# A video player with a text area, allowing you to
+#  comfortably pause/resume/seek without leaving focus.
+# It was made to improve productivity.
+
 import argparse
 from typing import override
 import traceback
