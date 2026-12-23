@@ -1,8 +1,9 @@
 #!/usr/bin/env python
 import argparse
 
-from PySide6.QtGui import QTextCursor, QFont
-from PySide6.QtWidgets import QMainWindow, QApplication, QMessageBox
+from PySide6 import QtCore
+from PySide6.QtGui import QTextCursor, QFont, QKeySequence
+from PySide6.QtWidgets import QMainWindow, QApplication, QMessageBox, QStyle
 
 from ui_player import Ui_MainWindow
 
@@ -11,6 +12,10 @@ class MainWindow(QMainWindow):
     QMainWindow.__init__(self)
     self.__ui = Ui_MainWindow()
     self.__ui.setupUi(self)
+
+    self.__ui.actionSave.setIcon(self.style().standardPixmap(QStyle.StandardPixmap.SP_DialogSaveButton))
+    self.__ui.actionSave.setShortcut(QKeySequence.StandardKey.Save)
+    self.__ui.actionSave.triggered.connect(self.__do_save)
 
     fnt = QFont()
     fnt.setFamily('Noto Serif CJK JP')
@@ -29,6 +34,16 @@ class MainWindow(QMainWindow):
     cur = self.__ui.plainTextEdit.textCursor()
     cur.movePosition(QTextCursor.MoveOperation.End)
     self.__ui.plainTextEdit.setTextCursor(cur)
+
+    self.__file_path = file_path
+
+  @QtCore.Slot()
+  def __do_save(self):
+    try:
+      with open(self.__file_path, 'w') as f:
+        f.write(self.__ui.plainTextEdit.toPlainText())
+    except OSError as e:
+      QMessageBox.warning(self, None, f'Save failed: {e.strerror}')
 
 def main():
   ap = argparse.ArgumentParser()
