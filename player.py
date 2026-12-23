@@ -1,7 +1,7 @@
 #!/usr/bin/env python
 import argparse
 
-from PySide6.QtGui import QTextCursor
+from PySide6.QtGui import QTextCursor, QFont
 from PySide6.QtWidgets import QMainWindow, QApplication, QMessageBox
 
 from ui_player import Ui_MainWindow
@@ -11,6 +11,11 @@ class MainWindow(QMainWindow):
     QMainWindow.__init__(self)
     self.__ui = Ui_MainWindow()
     self.__ui.setupUi(self)
+
+    fnt = QFont()
+    fnt.setFamily('Noto Serif CJK JP')
+    fnt.setPointSize(25)
+    self.__ui.plainTextEdit.setFont(fnt)
 
     try:
       with open(file_path, 'r') as f:
