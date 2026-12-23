@@ -6,7 +6,7 @@ import functools
 
 from PySide6 import QtCore
 from PySide6.QtCore import QUrl, QTimer, Qt
-from PySide6.QtGui import QTextCursor, QKeySequence, QCloseEvent, QIcon, QMouseEvent
+from PySide6.QtGui import QTextCursor, QKeySequence, QCloseEvent, QIcon, QMouseEvent, QShortcut
 from PySide6.QtWidgets import QMainWindow, QApplication, QMessageBox, QStyle, QLabel
 from PySide6.QtMultimedia import QMediaPlayer, QAudioOutput
 from PySide6.QtMultimediaWidgets import QVideoWidget
@@ -22,6 +22,9 @@ class MovieWindow(QVideoWidget):
     self.__ao = QAudioOutput(self)
     self.__mp = QMediaPlayer(self, audioOutput=self.__ao, videoOutput=self, source=QUrl.fromLocalFile(video_path))
 
+    self.__quit_key = QShortcut(QKeySequence(Qt.Key.Key_Q), self)
+    self.__quit_key.activated.connect(self.__do_quit)
+
   @override
   def closeEvent(self, event: QCloseEvent):
     self.__mp.stop()
@@ -34,6 +37,10 @@ class MovieWindow(QVideoWidget):
       self.at2_toggle_play()
       return
     QVideoWidget.mousePressEvent(self, event)
+
+  @QtCore.Slot()
+  def __do_quit(self):
+    self.close()
 
   def at2_get_mp(self) -> QMediaPlayer:
     return self.__mp
