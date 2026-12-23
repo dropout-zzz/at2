@@ -152,7 +152,8 @@ class MainWindow(QMainWindow):
       x = self.__ui.horizontalSlider.sliderPosition()
     else:
       x = self.__mov.at2_get_mp().position()
-    self.__ui.labelPlaybackIndicator.setText(f'{"▶️" if self.__mov.at2_get_mp().isPlaying() else "⏸️"} {format_ts(x)} / {format_ts(self.__mov.at2_get_mp().duration())}')
+    d = self.__mov.at2_get_mp().duration()
+    self.__ui.labelPlaybackIndicator.setText(f'{"▶️" if self.__mov.at2_get_mp().isPlaying() else "⏸️"} {format_ts(x)} / {format_ts(d)} ({x * 100 // d}%)')
 
   @QtCore.Slot(bool)
   def __handle_play_state_change(self, playing: bool):
