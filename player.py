@@ -29,6 +29,12 @@ class MovieWindow(QVideoWidget):
   def at2_get_mp(self) -> QMediaPlayer:
     return self.__mp
 
+def format_ts(ts: int) -> str:
+  tmp, ms = divmod(ts, 1000)
+  tmp, secs = divmod(tmp, 60)
+  hrs, mins = divmod(tmp, 60)
+  return f'{hrs:02}:{mins:02}:{secs:02}.{ms:03}'
+
 class MainWindow(QMainWindow):
   def __init__(self, file_path: str, mov: MovieWindow):
     QMainWindow.__init__(self)
@@ -72,6 +78,7 @@ class MainWindow(QMainWindow):
 
     self.__ui.actionPlayPause.triggered.connect(self.__do_play_pause)
     self.__mov.at2_get_mp().playingChanged.connect(self.__handle_play_state_change)
+    self.__mov.at2_get_mp().positionChanged.connect(self.__handle_playback_progress)
 
     self.__mov.at2_get_mp().errorOccurred.connect(self.__on_media_error)
 
@@ -132,14 +139,23 @@ class MainWindow(QMainWindow):
     else:
       self.__mov.at2_get_mp().play()
 
+  def __update_playback_indicator(self):
+    self.__ui.labelPlaybackIndicator.setText(f'{"▶️" if self.__mov.at2_get_mp().isPlaying() else "⏸️"} {format_ts(self.__mov.at2_get_mp().position())} / {format_ts(self.__mov.at2_get_mp().duration())}')
+
   @QtCore.Slot(bool)
   def __handle_play_state_change(self, playing: bool):
+    self.__update_playback_indicator()
+
     if playing:
       self.__ui.actionPlayPause.setText('&Pause')
       self.__ui.actionPlayPause.setIcon(QIcon.fromTheme(QIcon.ThemeIcon.MediaPlaybackPause))
     else:
       self.__ui.actionPlayPause.setText('&Play')
       self.__ui.actionPlayPause.setIcon(QIcon.fromTheme(QIcon.ThemeIcon.MediaPlaybackStart))
+
+  @QtCore.Slot()
+  def __handle_playback_progress(self):
+    self.__update_playback_indicator()
 
   @QtCore.Slot(QMediaPlayer.Error, str)
   def __on_media_error(self, error: QMediaPlayer, errorString: str):
