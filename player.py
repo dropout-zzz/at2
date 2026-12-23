@@ -174,6 +174,7 @@ class MainWindow(QMainWindow):
   @QtCore.Slot()
   def __do_play_pause(self):
     self.__mov.at2_toggle_play()
+    self.__ui.statusbar.showMessage('Resumed playback' if self.__mov.at2_get_mp().isPlaying() else 'Paused playback', timeout=2000)
 
   def __update_playback_indicator(self):
     if self.__ui.horizontalSlider.isSliderDown():
@@ -238,20 +239,25 @@ class MainWindow(QMainWindow):
   def __on_stop_drag(self):
     self.__drag_timer.stop()
     self.__seek_to_slider()
+    self.__ui.statusbar.showMessage(f'Seeked to {format_ts(self.__ui.horizontalSlider.sliderPosition())}', timeout=2000)
     if self.__resume_after_drag:
       self.__mov.at2_get_mp().play()
 
   @QtCore.Slot()
   def __on_tick(self):
     # XXX: connecting actionTriggered(int) is better than this hack
-    if self.__ui.horizontalSlider.value() != self.__mov.at2_get_mp().position():
+    new_pos = self.__ui.horizontalSlider.value()
+    if new_pos != self.__mov.at2_get_mp().position():
       self.__seek_to_slider()
+      self.__ui.statusbar.showMessage(f'Seeked to {format_ts(new_pos)}', timeout=2000)
 
   def __seek_backward(self, n: int):
     self.__mov.at2_get_mp().setPosition(max(0, self.__mov.at2_get_mp().position() - n))
+    self.__ui.statusbar.showMessage(f'Seeked backward for {n // 1000}s', timeout=2000)
 
   def __seek_forward(self, n: int):
     self.__mov.at2_get_mp().setPosition(min(self.__mov.at2_get_mp().duration(), self.__mov.at2_get_mp().position() + n))
+    self.__ui.statusbar.showMessage(f'Seeked forward for {n // 1000}s', timeout=2000)
 
   @QtCore.Slot(QMediaPlayer.Error, str)
   def __on_media_error(self, error: QMediaPlayer, errorString: str):
