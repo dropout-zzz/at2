@@ -1,8 +1,10 @@
 #!/usr/bin/env python
 import argparse
+from typing import override
+import traceback
 
 from PySide6 import QtCore
-from PySide6.QtGui import QTextCursor, QFont, QKeySequence
+from PySide6.QtGui import QTextCursor, QFont, QKeySequence, QCloseEvent
 from PySide6.QtWidgets import QMainWindow, QApplication, QMessageBox, QStyle, QLabel
 
 from ui_player import Ui_MainWindow
@@ -46,6 +48,24 @@ class MainWindow(QMainWindow):
     self.__ui.statusbar.addWidget(self.__lbl_unsaved)
 
     self.__ui.statusbar.messageChanged.connect(self.__handle_status_bar_msg)
+
+  @override
+  def closeEvent(self, event: QCloseEvent):
+    if not self.isWindowModified():
+      print('quitting player window')
+      QMainWindow.closeEvent(self, event)
+      return
+
+    print('attempted to quit with unsaved changes!')
+
+    btn = QMessageBox.question(self, None, 'You will LOSE your UNSAVED MODIFICATION, do you want to quit?', defaultButton=QMessageBox.StandardButton.No)
+    if btn == QMessageBox.StandardButton.Yes:
+      print('quit with unsaved changes')
+      event.accept()
+    else:
+      print('user canceled quit')
+      self.__ui.statusbar.showMessage('Canceled quit', timeout=2000)
+      event.ignore()
 
   @QtCore.Slot(str)
   def __handle_status_bar_msg(self, msg: str):
