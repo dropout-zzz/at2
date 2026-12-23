@@ -5,7 +5,7 @@ import traceback
 
 from PySide6 import QtCore
 from PySide6.QtCore import QUrl
-from PySide6.QtGui import QTextCursor, QFont, QKeySequence, QCloseEvent, QIcon
+from PySide6.QtGui import QTextCursor, QKeySequence, QCloseEvent, QIcon
 from PySide6.QtWidgets import QMainWindow, QApplication, QMessageBox, QStyle, QLabel
 from PySide6.QtMultimedia import QMediaPlayer, QAudioOutput
 from PySide6.QtMultimediaWidgets import QVideoWidget
@@ -44,11 +44,6 @@ class MainWindow(QMainWindow):
     self.__ui.actionQuit.setIcon(QIcon.fromTheme(QIcon.ThemeIcon.ApplicationExit))
     self.__ui.actionQuit.setShortcut(QKeySequence.StandardKey.Quit)
     self.__ui.actionQuit.triggered.connect(self.__do_quit)
-
-    fnt = QFont()
-    fnt.setFamily('Noto Serif CJK JP')
-    fnt.setPointSize(25)
-    self.__ui.plainTextEdit.setFont(fnt)
 
     try:
       with open(file_path, 'r') as f:

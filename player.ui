@@ -13,7 +13,14 @@
   <widget class="QWidget" name="centralwidget">
    <layout class="QVBoxLayout" name="verticalLayout">
     <item>
-     <widget class="QPlainTextEdit" name="plainTextEdit"/>
+     <widget class="QPlainTextEdit" name="plainTextEdit">
+      <property name="font">
+       <font>
+        <family>Noto Serif CJK JP</family>
+        <pointsize>26</pointsize>
+       </font>
+      </property>
+     </widget>
     </item>
    </layout>
   </widget>
