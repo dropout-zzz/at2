@@ -11,7 +11,9 @@ from PySide6.QtCore import Qt
 from PySide6.QtGui import QKeyEvent, QTextCursor, QSyntaxHighlighter, QTextDocument, QTextCharFormat, QColorConstants, QFont
 from PySide6.QtWidgets import QPlainTextEdit, QWidget
 
-TCB_TOKS = ('[sc]', '[nr]', '[ed]')
+TCB_TOKS = ('[sc]',  # "Scene change"
+            '[nr]',  # "Narration start"
+            '[ed]')  # "Ending theme"
 
 class TcbHighlighter(QSyntaxHighlighter):
   def __init__(self, document: QTextDocument):
