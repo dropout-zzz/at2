@@ -119,6 +119,9 @@
    </property>
   </action>
   <action name="actionPlayPause">
+   <property name="enabled">
+    <bool>false</bool>
+   </property>
    <property name="text">
     <string>&amp;Play</string>
    </property>

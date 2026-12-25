@@ -331,11 +331,15 @@ class MainWindow(QMainWindow):
     for m in (self.__ui.actionForward_1s, self.__ui.actionForward_5s, self.__ui.actionForward_1min):
       m.setEnabled(self.__mov.at2_get_mp().position() < self.__mov.at2_get_mp().duration())
 
+  def __chk_play_allowed(self):
+    self.__ui.actionPlayPause.setEnabled(self.__mov.at2_get_mp().position() != self.__mov.at2_get_mp().duration())
+
   @QtCore.Slot(int)
   def __handle_duration_change(self, duration: int):
     self.__ui.horizontalSlider.setMaximum(duration)
     self.__update_playback_indicator()
     self.__update_seek_menu()
+    self.__chk_play_allowed()
 
   @QtCore.Slot(int)
   def __handle_playback_progress(self, position: int):
@@ -344,6 +348,7 @@ class MainWindow(QMainWindow):
       self.__ui.horizontalSlider.setValue(position)
 
     self.__update_seek_menu()
+    self.__chk_play_allowed()
 
   @QtCore.Slot()
   def __on_drag(self):
