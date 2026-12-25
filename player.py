@@ -75,10 +75,11 @@ class TextAreaControl(QObject):
   @override
   def eventFilter(self, obj: QObject, event: QEvent) -> bool:
     if obj is self.__tcb:
-      if event.type() == QEvent.Type.ShortcutOverride:
-        match event:
-          case QKeySequence.StandardKey.Cut:
-            return True
+      match event.type():
+        case QEvent.Type.ShortcutOverride | QEvent.Type.KeyPress:
+          match event:
+            case QKeySequence.StandardKey.Cut:
+              return True
 
       return False
 
