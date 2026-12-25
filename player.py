@@ -146,6 +146,8 @@ class MainWindow(QMainWindow):
     self.__ui.actionCut.triggered.connect(self.__do_cut)
     self.__ctrls = TextAreaControl(self, self.__ui.plainTextEdit)
 
+    self.__ui.actionInsertTime.triggered.connect(self.__do_mark)
+
   @override
   def closeEvent(self, event: QCloseEvent):
     if not self.isWindowModified():
@@ -165,6 +167,10 @@ class MainWindow(QMainWindow):
       print('user canceled quit')
       self.__ui.statusbar.showMessage('Canceled quit', timeout=2000)
       event.ignore()
+
+  @QtCore.Slot()
+  def __do_mark(self):
+    self.__ui.plainTextEdit.insertPlainText(format_ts(self.__mov.at2_get_mp().position()))
 
   @QtCore.Slot()
   def __do_cut(self):
