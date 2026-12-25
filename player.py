@@ -241,10 +241,7 @@ class MainWindow(QMainWindow):
   def __on_modified(self, changed: bool):
     self.__ui.actionSave.setEnabled(changed)
     self.setWindowModified(changed)
-    if changed:
-      self.__lbl_unsaved.setVisible(self.__ui.statusbar.currentMessage() == '')
-    else:
-      self.__lbl_unsaved.setVisible(False)
+    self.__lbl_unsaved.setVisible(changed and self.__ui.statusbar.currentMessage() == '')
 
   @QtCore.Slot()
   def __do_play_pause(self):
@@ -252,10 +249,7 @@ class MainWindow(QMainWindow):
     self.__ui.statusbar.showMessage('Resumed playback' if self.__mov.at2_get_mp().isPlaying() else 'Paused playback', timeout=2000)
 
   def __update_playback_indicator(self):
-    if self.__ui.horizontalSlider.isSliderDown():
-      x = self.__ui.horizontalSlider.sliderPosition()
-    else:
-      x = self.__mov.at2_get_mp().position()
+    x = self.__ui.horizontalSlider.sliderPosition() if self.__ui.horizontalSlider.isSliderDown() else self.__mov.at2_get_mp().position()
     d = self.__mov.at2_get_mp().duration()
     self.__ui.labelPlaybackIndicator.setText(f'{"▶️" if self.__mov.at2_get_mp().isPlaying() else "⏸️"} {format_ts(x)} / {format_ts(d)} ({x * 100 // d}%)')
 
