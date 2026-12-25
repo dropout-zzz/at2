@@ -112,6 +112,9 @@ class MainWindow(QMainWindow):
     self.__file_path = file_path
 
     self.__ui.plainTextEdit.textChanged.connect(self.__on_text_changed)
+    self.__ui.plainTextEdit.selectionChanged.connect(self.__on_selection_changed)
+    self.__ui.plainTextEdit.cursorPositionChanged.connect(self.__on_cursor_moved)
+    self.__update_cut_menu()
 
     self.__lbl_unsaved = QLabel('UNSAVED')
     self.__lbl_unsaved.setVisible(False)
@@ -170,6 +173,25 @@ class MainWindow(QMainWindow):
       self.__ui.statusbar.showMessage('Canceled quit', timeout=2000)
       event.ignore()
 
+  def __update_cut_menu(self):
+    if self.__ui.plainTextEdit.textCursor().hasSelection():
+      self.__ui.actionCut.setEnabled(True)
+      return
+
+    if self.__ui.plainTextEdit.textCursor().atEnd() and self.__ui.plainTextEdit.textCursor().block().text() == '':
+      self.__ui.actionCut.setEnabled(False)
+      return
+
+    self.__ui.actionCut.setEnabled(True)
+
+  @QtCore.Slot()
+  def __on_cursor_moved(self):
+    self.__update_cut_menu()
+
+  @QtCore.Slot()
+  def __on_selection_changed(self):
+    self.__update_cut_menu()
+
   @QtCore.Slot()
   def __do_mark(self):
     self.__ui.plainTextEdit.insertPlainText(format_ts(self.__mov.at2_get_mp().position()))
@@ -180,8 +202,12 @@ class MainWindow(QMainWindow):
       self.__ui.plainTextEdit.cut()
       self.__ui.statusbar.showMessage('Cut selection', timeout=2000)
     else:
-      self.__ui.plainTextEdit.at2_cut_line()
-      self.__ui.statusbar.showMessage('Cut text line', timeout=2000)
+      if self.__ui.plainTextEdit.textCursor().block().text() == '':
+        self.__ui.plainTextEdit.textCursor().deleteChar()
+        self.__ui.statusbar.showMessage('Removed empty line', timeout=2000)
+      else:
+        self.__ui.plainTextEdit.at2_cut_line()
+        self.__ui.statusbar.showMessage('Cut text line', timeout=2000)
 
   @QtCore.Slot(str)
   def __handle_status_bar_msg(self, msg: str):
