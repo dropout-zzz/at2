@@ -223,6 +223,9 @@ class MainWindow(QMainWindow):
       if ts > self.__mov.at2_get_mp().duration():
         QMessageBox.warning(self, None, 'Invalid text timestamp')
         return
+      if ts == self.__mov.at2_get_mp().position():
+        print('already at jump target')
+        return
       self.__mov.at2_get_mp().setPosition(ts)
       self.__ui.statusbar.showMessage('Seeked to text timestamp', timeout=2000)
 
