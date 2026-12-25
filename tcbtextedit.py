@@ -41,13 +41,12 @@ class TcbTextEdit(QPlainTextEdit):
 
   @override
   def keyPressEvent(self, event: QKeyEvent):
-    if event.modifiers() != Qt.KeyboardModifier.NoModifier:
-      QPlainTextEdit.keyPressEvent(self, event)
-      return
+    if event.modifiers() == Qt.KeyboardModifier.NoModifier:
+      match event.key():
+        case Qt.Key.Key_BracketLeft:
+          if self.textCursor().block().text() == '':
+            self.insertPlainText('[]')
+            self.moveCursor(QTextCursor.MoveOperation.PreviousCharacter)
+            return
 
-    match event.key():
-      case Qt.Key.Key_BracketLeft:
-        self.insertPlainText('[]')
-        self.moveCursor(QTextCursor.MoveOperation.PreviousCharacter)
-      case _:
-        QPlainTextEdit.keyPressEvent(self, event)
+    QPlainTextEdit.keyPressEvent(self, event)
