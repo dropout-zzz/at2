@@ -201,6 +201,7 @@ class MainWindow(QMainWindow):
   @QtCore.Slot()
   def __do_mark(self):
     self.__ui.plainTextEdit.insertPlainText(format_ts(self.__mov.at2_get_mp().position()))
+    self.__ui.statusbar.showMessage('Inserted current playback timestamp as text', timeout=2000)
 
   @QtCore.Slot()
   def __do_cut(self):
