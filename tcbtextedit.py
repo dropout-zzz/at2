@@ -21,6 +21,9 @@ class TcbHighlighter(QSyntaxHighlighter):
 
     self.__tok_pattern = re.compile('|'.join(map(re.escape, TCB_TOKS)))
 
+    # "To-Do"
+    self.__td_pattern = re.compile(r'\[td \d{2}:\d{2}:\d{2}.\d{3}\]')
+
     self.__stylish_tok = QTextCharFormat()
     self.__stylish_tok.setFontItalic(True)
     self.__stylish_tok.setFontWeight(QFont.Weight.Bold)
@@ -31,6 +34,10 @@ class TcbHighlighter(QSyntaxHighlighter):
   def highlightBlock(self, text: str):
     if (m := self.__tok_pattern.fullmatch(text)) is not None:
       self.__stylish_tok.setForeground(QColorConstants.Svg.mediumpurple)
+      self.setFormat(0, len(m.group(0)), self.__stylish_tok)
+
+    if (m := self.__td_pattern.fullmatch(text)) is not None:
+      self.__stylish_tok.setForeground(QColorConstants.Svg.orange)
       self.setFormat(0, len(m.group(0)), self.__stylish_tok)
 
 class TcbTextEdit(QPlainTextEdit):
