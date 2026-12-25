@@ -10,6 +10,7 @@ from typing import override
 import traceback
 import functools
 import re
+import string
 
 from PySide6 import QtCore
 from PySide6.QtCore import QUrl, QTimer, Qt, QObject, QEvent
@@ -162,6 +163,7 @@ class MainWindow(QMainWindow):
     self.__ctrls = TextAreaControl(self, self.__ui.plainTextEdit)
 
     self.__ui.actionInsertTime.triggered.connect(self.__do_mark)
+    self.__check_tok()
 
     self.__td_pattern = re.compile(r'\[td (\d{2}:\d{2}:\d{2}.\d{3})\]')
     self.__check_text_ts()
@@ -223,18 +225,36 @@ class MainWindow(QMainWindow):
       self.__ui.statusbar.showMessage('Seeked to text timestamp', timeout=2000)
 
   @QtCore.Slot()
+  def __check_tok(self):
+    cur = self.__ui.plainTextEdit.textCursor()
+    if not cur.hasSelection():
+      l = cur.block().text()
+      if len(l) > 4 and l[0] == '[' and l[-1] == ']' and l.count('[') == 1 and l.count(']') == 1 and all(c in string.ascii_lowercase for c in l[1:3]):
+        pos = cur.positionInBlock()
+        if pos > 3 and pos < len(l):
+          allowed = (' ', '[', ']')
+          if l[pos - 1] in allowed and l[pos] in allowed:
+            self.__ui.actionInsertTime.setEnabled(True)
+            return
+
+    self.__ui.actionInsertTime.setEnabled(False)
+
+  @QtCore.Slot()
   def __on_text_changed(self):
     self.__update_cut_menu()
     self.__check_text_ts()
+    self.__check_tok()
 
   @QtCore.Slot()
   def __on_cursor_moved(self):
     self.__update_cut_menu()
     self.__check_text_ts()
+    self.__check_tok()
 
   @QtCore.Slot()
   def __on_selection_changed(self):
     self.__update_cut_menu()
+    self.__check_tok()
 
   @QtCore.Slot()
   def __do_mark(self):

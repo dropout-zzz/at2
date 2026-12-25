@@ -204,6 +204,9 @@
    </property>
   </action>
   <action name="actionInsertTime">
+   <property name="enabled">
+    <bool>false</bool>
+   </property>
    <property name="text">
     <string>Insert timesta&amp;mp</string>
    </property>
