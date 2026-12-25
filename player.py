@@ -301,7 +301,7 @@ class MainWindow(QMainWindow):
       self.__ui.statusbar.showMessage('Saved document', timeout=2000)
       print('saved text file')
 
-  @QtCore.Slot()
+  @QtCore.Slot(bool)
   def __on_modified(self, changed: bool):
     self.__ui.actionSave.setEnabled(changed)
     self.setWindowModified(changed)
