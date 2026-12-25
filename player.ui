@@ -89,7 +89,14 @@
     <addaction name="actionBackward_1min"/>
     <addaction name="actionForward_1min"/>
    </widget>
+   <widget class="QMenu" name="menu_Edit">
+    <property name="title">
+     <string>&amp;Edit</string>
+    </property>
+    <addaction name="actionCut"/>
+   </widget>
    <addaction name="menuFile"/>
+   <addaction name="menu_Edit"/>
    <addaction name="menu_Playback"/>
   </widget>
   <widget class="QStatusBar" name="statusbar"/>
@@ -199,6 +206,14 @@
    </property>
    <property name="shortcut">
     <string>F7</string>
+   </property>
+  </action>
+  <action name="actionCut">
+   <property name="icon">
+    <iconset theme="QIcon::ThemeIcon::EditCut"/>
+   </property>
+   <property name="text">
+    <string>Cu&amp;t selection or current line</string>
    </property>
   </action>
  </widget>

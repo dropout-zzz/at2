@@ -11,11 +11,13 @@ import traceback
 import functools
 
 from PySide6 import QtCore
-from PySide6.QtCore import QUrl, QTimer, Qt
+from PySide6.QtCore import QUrl, QTimer, Qt, QObject, QEvent
 from PySide6.QtGui import QTextCursor, QKeySequence, QCloseEvent, QIcon, QMouseEvent, QShortcut
 from PySide6.QtWidgets import QMainWindow, QApplication, QMessageBox, QStyle, QLabel
 from PySide6.QtMultimedia import QMediaPlayer, QAudioOutput
 from PySide6.QtMultimediaWidgets import QVideoWidget
+
+from tcbtextedit import TcbTextEdit
 
 from ui_player import Ui_MainWindow
 
@@ -62,6 +64,25 @@ def format_ts(ts: int) -> str:
   tmp, secs = divmod(tmp, 60)
   hrs, mins = divmod(tmp, 60)
   return f'{hrs:02}:{mins:02}:{secs:02}.{ms:03}'
+
+class TextAreaControl(QObject):
+  def __init__(self, parent: QObject, tcb: TcbTextEdit):
+    QObject.__init__(self, parent)
+
+    tcb.installEventFilter(self)
+    self.__tcb = tcb
+
+  @override
+  def eventFilter(self, obj: QObject, event: QEvent) -> bool:
+    if obj is self.__tcb:
+      if event.type() == QEvent.Type.ShortcutOverride:
+        match event:
+          case QKeySequence.StandardKey.Cut:
+            return True
+
+      return False
+
+    return QObject.eventFilter(self, obj, event)
 
 class MainWindow(QMainWindow):
   def __init__(self, file_path: str, mov: MovieWindow):
@@ -121,6 +142,10 @@ class MainWindow(QMainWindow):
       a.triggered.connect(functools.partial(self.__seek_backward, n))
       b.triggered.connect(functools.partial(self.__seek_forward, n))
 
+    self.__ui.actionCut.setShortcut(QKeySequence.StandardKey.Cut)
+    self.__ui.actionCut.triggered.connect(self.__do_cut)
+    self.__ctrls = TextAreaControl(self, self.__ui.plainTextEdit)
+
   @override
   def closeEvent(self, event: QCloseEvent):
     if not self.isWindowModified():
@@ -140,6 +165,15 @@ class MainWindow(QMainWindow):
       print('user canceled quit')
       self.__ui.statusbar.showMessage('Canceled quit', timeout=2000)
       event.ignore()
+
+  @QtCore.Slot()
+  def __do_cut(self):
+    if self.__ui.plainTextEdit.textCursor().hasSelection():
+      self.__ui.plainTextEdit.cut()
+      self.__ui.statusbar.showMessage('Cut selection', timeout=2000)
+    else:
+      self.__ui.plainTextEdit.at2_cut_line()
+      self.__ui.statusbar.showMessage('Cut text line', timeout=2000)
 
   @QtCore.Slot(str)
   def __handle_status_bar_msg(self, msg: str):

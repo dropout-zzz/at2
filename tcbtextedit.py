@@ -50,3 +50,11 @@ class TcbTextEdit(QPlainTextEdit):
             return
 
     QPlainTextEdit.keyPressEvent(self, event)
+
+  def at2_cut_line(self):
+    self.textCursor().beginEditBlock()
+    self.moveCursor(QTextCursor.MoveOperation.StartOfBlock)
+    self.moveCursor(QTextCursor.MoveOperation.EndOfBlock, QTextCursor.MoveMode.KeepAnchor)
+    self.cut()
+    self.textCursor().deleteChar()
+    self.textCursor().endEditBlock()
