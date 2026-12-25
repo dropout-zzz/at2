@@ -110,14 +110,14 @@
    </property>
   </action>
   <action name="actionQuit">
+   <property name="icon">
+    <iconset theme="QIcon::ThemeIcon::ApplicationExit"/>
+   </property>
    <property name="text">
     <string>&amp;Quit</string>
    </property>
   </action>
   <action name="actionPlayPause">
-   <property name="icon">
-    <iconset theme="QIcon::ThemeIcon::MediaPlaybackStart"/>
-   </property>
    <property name="text">
     <string>&amp;Play</string>
    </property>
@@ -128,9 +128,6 @@
   <action name="actionBackward_1s">
    <property name="enabled">
     <bool>false</bool>
-   </property>
-   <property name="icon">
-    <iconset theme="QIcon::ThemeIcon::MediaSeekBackward"/>
    </property>
    <property name="text">
     <string>Backward 1s. (&amp;Q)</string>
@@ -143,9 +140,6 @@
    <property name="enabled">
     <bool>false</bool>
    </property>
-   <property name="icon">
-    <iconset theme="QIcon::ThemeIcon::MediaSeekForward"/>
-   </property>
    <property name="text">
     <string>Forward 1s. (&amp;W)</string>
    </property>
@@ -156,9 +150,6 @@
   <action name="actionBackward_5s">
    <property name="enabled">
     <bool>false</bool>
-   </property>
-   <property name="icon">
-    <iconset theme="QIcon::ThemeIcon::MediaSeekBackward"/>
    </property>
    <property name="text">
     <string>Backward 5s. (&amp;A)</string>
@@ -171,9 +162,6 @@
    <property name="enabled">
     <bool>false</bool>
    </property>
-   <property name="icon">
-    <iconset theme="QIcon::ThemeIcon::MediaSeekForward"/>
-   </property>
    <property name="text">
     <string>Forward 5s. (&amp;S)</string>
    </property>
@@ -185,9 +173,6 @@
    <property name="enabled">
     <bool>false</bool>
    </property>
-   <property name="icon">
-    <iconset theme="QIcon::ThemeIcon::MediaSeekBackward"/>
-   </property>
    <property name="text">
     <string>Backward 1min. (&amp;Z)</string>
    </property>
@@ -198,9 +183,6 @@
   <action name="actionForward_1min">
    <property name="enabled">
     <bool>false</bool>
-   </property>
-   <property name="icon">
-    <iconset theme="QIcon::ThemeIcon::MediaSeekForward"/>
    </property>
    <property name="text">
     <string>Forward 1min. (&amp;X)</string>

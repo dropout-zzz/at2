@@ -12,7 +12,7 @@ import functools
 
 from PySide6 import QtCore
 from PySide6.QtCore import QUrl, QTimer, Qt, QObject, QEvent
-from PySide6.QtGui import QTextCursor, QKeySequence, QCloseEvent, QIcon, QMouseEvent, QShortcut
+from PySide6.QtGui import QTextCursor, QKeySequence, QCloseEvent, QMouseEvent, QShortcut
 from PySide6.QtWidgets import QMainWindow, QApplication, QMessageBox, QStyle, QLabel
 from PySide6.QtMultimedia import QMediaPlayer, QAudioOutput
 from PySide6.QtMultimediaWidgets import QVideoWidget
@@ -96,7 +96,6 @@ class MainWindow(QMainWindow):
     self.__ui.actionSave.setShortcut(QKeySequence.StandardKey.Save)
     self.__ui.actionSave.triggered.connect(self.__do_save)
 
-    self.__ui.actionQuit.setIcon(QIcon.fromTheme(QIcon.ThemeIcon.ApplicationExit))
     self.__ui.actionQuit.setShortcut(QKeySequence.StandardKey.Quit)
     self.__ui.actionQuit.triggered.connect(self.__do_quit)
 
@@ -122,6 +121,7 @@ class MainWindow(QMainWindow):
 
     self.__mov = mov
 
+    self.__update_play_pause_menu(False)
     self.__ui.actionPlayPause.triggered.connect(self.__do_play_pause)
     self.__mov.at2_get_mp().playingChanged.connect(self.__handle_play_state_change)
     self.__mov.at2_get_mp().durationChanged.connect(self.__handle_duration_change)
@@ -139,7 +139,9 @@ class MainWindow(QMainWindow):
     for a, b, n in ((self.__ui.actionBackward_1s, self.__ui.actionForward_1s, 1 * 1000),
                     (self.__ui.actionBackward_5s, self.__ui.actionForward_5s, 5 * 1000),
                     (self.__ui.actionBackward_1min, self.__ui.actionForward_1min, 60 * 1000)):
+      a.setIcon(self.style().standardPixmap(QStyle.StandardPixmap.SP_MediaSeekBackward))
       a.triggered.connect(functools.partial(self.__seek_backward, n))
+      b.setIcon(self.style().standardPixmap(QStyle.StandardPixmap.SP_MediaSeekForward))
       b.triggered.connect(functools.partial(self.__seek_forward, n))
 
     self.__ui.actionCut.setShortcut(QKeySequence.StandardKey.Cut)
@@ -224,16 +226,18 @@ class MainWindow(QMainWindow):
     d = self.__mov.at2_get_mp().duration()
     self.__ui.labelPlaybackIndicator.setText(f'{"▶️" if self.__mov.at2_get_mp().isPlaying() else "⏸️"} {format_ts(x)} / {format_ts(d)} ({x * 100 // d}%)')
 
+  def __update_play_pause_menu(self, playing: bool):
+    if playing:
+      self.__ui.actionPlayPause.setText('&Pause')
+      self.__ui.actionPlayPause.setIcon(self.style().standardPixmap(QStyle.StandardPixmap.SP_MediaPause))
+    else:
+      self.__ui.actionPlayPause.setText('&Play')
+      self.__ui.actionPlayPause.setIcon(self.style().standardPixmap(QStyle.StandardPixmap.SP_MediaPlay))
+
   @QtCore.Slot(bool)
   def __handle_play_state_change(self, playing: bool):
     self.__update_playback_indicator()
-
-    if playing:
-      self.__ui.actionPlayPause.setText('&Pause')
-      self.__ui.actionPlayPause.setIcon(QIcon.fromTheme(QIcon.ThemeIcon.MediaPlaybackPause))
-    else:
-      self.__ui.actionPlayPause.setText('&Play')
-      self.__ui.actionPlayPause.setIcon(QIcon.fromTheme(QIcon.ThemeIcon.MediaPlaybackStart))
+    self.__update_play_pause_menu(playing)
 
   def __update_seek_menu(self):
     for m in (self.__ui.actionBackward_1s, self.__ui.actionBackward_5s, self.__ui.actionBackward_1min):
