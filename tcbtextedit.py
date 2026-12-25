@@ -32,13 +32,12 @@ class TcbHighlighter(QSyntaxHighlighter):
 
   @override
   def highlightBlock(self, text: str):
-    if (m := self.__tok_pattern.fullmatch(text)) is not None:
-      self.__stylish_tok.setForeground(QColorConstants.Svg.mediumpurple)
-      self.setFormat(0, len(m.group(0)), self.__stylish_tok)
-
-    if (m := self.__td_pattern.fullmatch(text)) is not None:
-      self.__stylish_tok.setForeground(QColorConstants.Svg.orange)
-      self.setFormat(0, len(m.group(0)), self.__stylish_tok)
+    for pat, color in ((self.__tok_pattern, QColorConstants.Svg.mediumpurple),
+                       (self.__td_pattern, QColorConstants.Svg.orange)):
+      if (m := pat.fullmatch(text)) is not None:
+        self.__stylish_tok.setForeground(color)
+        self.setFormat(0, len(m.group(0)), self.__stylish_tok)
+        break
 
 class TcbTextEdit(QPlainTextEdit):
   def __init__(self, parent: QWidget | None = None):
