@@ -14,7 +14,7 @@ import string
 
 from PySide6 import QtCore
 from PySide6.QtCore import QUrl, QTimer, Qt, QObject, QEvent
-from PySide6.QtGui import QTextCursor, QKeySequence, QCloseEvent, QMouseEvent, QShortcut
+from PySide6.QtGui import QTextCursor, QKeySequence, QCloseEvent, QMouseEvent, QShortcut, QIcon
 from PySide6.QtWidgets import QMainWindow, QApplication, QMessageBox, QStyle, QLabel
 from PySide6.QtMultimedia import QMediaPlayer, QAudioOutput
 from PySide6.QtMultimediaWidgets import QVideoWidget
@@ -416,6 +416,7 @@ def main():
 
   app = QApplication()
   app.setApplicationDisplayName('AT2 Transcription Tool')
+  app.setWindowIcon(QIcon(':/at2/icon.png'))
 
   mov = MovieWindow(args.VIDEO_FILE)
   mov.show()

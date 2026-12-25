@@ -236,6 +236,8 @@
    <header>tcbtextedit</header>
   </customwidget>
  </customwidgets>
- <resources/>
+ <resources>
+  <include location="at2.qrc"/>
+ </resources>
  <connections/>
 </ui>
