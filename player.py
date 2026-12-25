@@ -118,6 +118,7 @@ class MainWindow(QMainWindow):
 
     self.__ui.plainTextEdit.setPlainText(txt)
     self.__ui.plainTextEdit.moveCursor(QTextCursor.MoveOperation.End)
+    print('text file loaded')
 
     self.__file_path = file_path
 
@@ -140,6 +141,7 @@ class MainWindow(QMainWindow):
     self.__mov.at2_get_mp().playingChanged.connect(self.__handle_play_state_change)
     self.__mov.at2_get_mp().durationChanged.connect(self.__handle_duration_change)
     self.__mov.at2_get_mp().positionChanged.connect(self.__handle_playback_progress)
+    self.__mov.at2_get_mp().mediaStatusChanged.connect(self.__on_media_status)
     self.__ui.horizontalSlider.sliderPressed.connect(self.__on_start_drag)
     self.__ui.horizontalSlider.sliderReleased.connect(self.__on_stop_drag)
     self.__ui.horizontalSlider.sliderMoved.connect(self.__on_drag)
@@ -340,6 +342,14 @@ class MainWindow(QMainWindow):
     self.__update_playback_indicator()
     self.__update_seek_menu()
     self.__chk_play_allowed()
+
+  @QtCore.Slot(QMediaPlayer.MediaStatus)
+  def __on_media_status(self, status: QMediaPlayer.MediaStatus):
+    match status:
+      case QMediaPlayer.MediaStatus.LoadedMedia:
+        print('video loaded')
+        self.__ui.statusbar.showMessage('Ready', timeout=2000)
+        self.__mov.at2_get_mp().mediaStatusChanged.disconnect(self.__on_media_status)
 
   @QtCore.Slot(int)
   def __handle_playback_progress(self, position: int):
