@@ -22,7 +22,6 @@ class TcbHighlighter(QSyntaxHighlighter):
     self.__tok_pattern = re.compile('|'.join(map(re.escape, TCB_TOKS)))
 
     self.__stylish_tok = QTextCharFormat()
-    self.__stylish_tok.setForeground(QColorConstants.Magenta)
     self.__stylish_tok.setFontItalic(True)
     self.__stylish_tok.setFontWeight(QFont.Weight.Bold)
     self.__stylish_tok.setFontFamily('Arial')
@@ -31,6 +30,7 @@ class TcbHighlighter(QSyntaxHighlighter):
   @override
   def highlightBlock(self, text: str):
     if (m := self.__tok_pattern.fullmatch(text)) is not None:
+      self.__stylish_tok.setForeground(QColorConstants.Svg.mediumpurple)
       self.setFormat(0, len(m.group(0)), self.__stylish_tok)
 
 class TcbTextEdit(QPlainTextEdit):
