@@ -79,6 +79,7 @@
      <string>&amp;Playback</string>
     </property>
     <addaction name="actionPlayPause"/>
+    <addaction name="actionSeekTextTime"/>
     <addaction name="separator"/>
     <addaction name="actionBackward_1s"/>
     <addaction name="actionForward_1s"/>
@@ -208,6 +209,17 @@
    </property>
    <property name="shortcut">
     <string>Ctrl+M</string>
+   </property>
+  </action>
+  <action name="actionSeekTextTime">
+   <property name="enabled">
+    <bool>false</bool>
+   </property>
+   <property name="text">
+    <string>Seek to text &amp;timestamp</string>
+   </property>
+   <property name="shortcut">
+    <string>Alt+Return</string>
    </property>
   </action>
  </widget>

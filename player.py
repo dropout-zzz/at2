@@ -9,6 +9,7 @@ import argparse
 from typing import override
 import traceback
 import functools
+import re
 
 from PySide6 import QtCore
 from PySide6.QtCore import QUrl, QTimer, Qt, QObject, QEvent
@@ -85,6 +86,13 @@ class TextAreaControl(QObject):
 
     return QObject.eventFilter(self, obj, event)
 
+_PATTERN_TS = re.compile(r'(\d{2}):(\d{2}):(\d{2}).(\d{3})')
+
+def parse_ts(s: str) -> int:
+  m = _PATTERN_TS.fullmatch(s)
+  hrs, mins, secs, ms = map(int, m.groups())
+  return ms + (secs + (mins + hrs * 60) * 60) * 1000
+
 class MainWindow(QMainWindow):
   def __init__(self, file_path: str, mov: MovieWindow):
     QMainWindow.__init__(self)
@@ -155,6 +163,10 @@ class MainWindow(QMainWindow):
 
     self.__ui.actionInsertTime.triggered.connect(self.__do_mark)
 
+    self.__td_pattern = re.compile(r'\[td (\d{2}:\d{2}:\d{2}.\d{3})\]')
+    self.__check_text_ts()
+    self.__ui.actionSeekTextTime.triggered.connect(self.__do_seek_text_ts)
+
   @override
   def closeEvent(self, event: QCloseEvent):
     if not self.isWindowModified():
@@ -186,13 +198,39 @@ class MainWindow(QMainWindow):
 
     self.__ui.actionCut.setEnabled(True)
 
+  def __check_text_ts(self):
+    l = self.__ui.plainTextEdit.textCursor().block().text()
+    for pat in (self.__td_pattern,):
+      if pat.fullmatch(l) is None:
+        continue
+      self.__ui.actionSeekTextTime.setEnabled(True)
+      return
+    self.__ui.actionSeekTextTime.setEnabled(False)
+
+  @QtCore.Slot()
+  def __do_seek_text_ts(self):
+    l = self.__ui.plainTextEdit.textCursor().block().text()
+
+    for pat in (self.__td_pattern,):
+      if (m := pat.fullmatch(l)) is None:
+        continue
+
+      ts = parse_ts(m.group(1))
+      if ts > self.__mov.at2_get_mp().duration():
+        QMessageBox.warning(self, None, 'Invalid text timestamp')
+        return
+      self.__mov.at2_get_mp().setPosition(ts)
+      self.__ui.statusbar.showMessage('Seeked to text timestamp', timeout=2000)
+
   @QtCore.Slot()
   def __on_text_changed(self):
     self.__update_cut_menu()
+    self.__check_text_ts()
 
   @QtCore.Slot()
   def __on_cursor_moved(self):
     self.__update_cut_menu()
+    self.__check_text_ts()
 
   @QtCore.Slot()
   def __on_selection_changed(self):
