@@ -112,7 +112,8 @@ class MainWindow(QMainWindow):
 
     self.__file_path = file_path
 
-    self.__ui.plainTextEdit.modificationChanged.connect(self.__on_text_changed)
+    self.__ui.plainTextEdit.modificationChanged.connect(self.__on_modified)
+    self.__ui.plainTextEdit.textChanged.connect(self.__on_text_changed)
     self.__ui.plainTextEdit.selectionChanged.connect(self.__on_selection_changed)
     self.__ui.plainTextEdit.cursorPositionChanged.connect(self.__on_cursor_moved)
     self.__update_cut_menu()
@@ -186,6 +187,10 @@ class MainWindow(QMainWindow):
     self.__ui.actionCut.setEnabled(True)
 
   @QtCore.Slot()
+  def __on_text_changed(self):
+    self.__update_cut_menu()
+
+  @QtCore.Slot()
   def __on_cursor_moved(self):
     self.__update_cut_menu()
 
@@ -233,7 +238,7 @@ class MainWindow(QMainWindow):
       print('saved text file')
 
   @QtCore.Slot()
-  def __on_text_changed(self, changed: bool):
+  def __on_modified(self, changed: bool):
     self.__ui.actionSave.setEnabled(changed)
     self.setWindowModified(changed)
     if changed:
