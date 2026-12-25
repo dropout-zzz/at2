@@ -111,7 +111,7 @@ class MainWindow(QMainWindow):
 
     self.__file_path = file_path
 
-    self.__ui.plainTextEdit.textChanged.connect(self.__on_text_changed)
+    self.__ui.plainTextEdit.modificationChanged.connect(self.__on_text_changed)
     self.__ui.plainTextEdit.selectionChanged.connect(self.__on_selection_changed)
     self.__ui.plainTextEdit.cursorPositionChanged.connect(self.__on_cursor_moved)
     self.__update_cut_menu()
@@ -227,17 +227,18 @@ class MainWindow(QMainWindow):
       QMessageBox.warning(self, None, f'Save failed: {e.strerror}')
       traceback.print_exc()
     else:
-      self.__ui.actionSave.setEnabled(False)
-      self.setWindowModified(False)
-      self.__lbl_unsaved.setVisible(False)
+      self.__ui.plainTextEdit.document().setModified(False)
       self.__ui.statusbar.showMessage('Saved document', timeout=2000)
       print('saved text file')
 
   @QtCore.Slot()
-  def __on_text_changed(self):
-    self.__ui.actionSave.setEnabled(True)
-    self.setWindowModified(True)
-    self.__lbl_unsaved.setVisible(self.__ui.statusbar.currentMessage() == '')
+  def __on_text_changed(self, changed: bool):
+    self.__ui.actionSave.setEnabled(changed)
+    self.setWindowModified(changed)
+    if changed:
+      self.__lbl_unsaved.setVisible(self.__ui.statusbar.currentMessage() == '')
+    else:
+      self.__lbl_unsaved.setVisible(False)
 
   @QtCore.Slot()
   def __do_play_pause(self):
