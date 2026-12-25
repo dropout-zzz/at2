@@ -16,7 +16,7 @@ from PySide6 import QtCore
 from PySide6.QtCore import QUrl, QTimer, Qt, QObject, QEvent
 from PySide6.QtGui import QTextCursor, QKeySequence, QCloseEvent, QMouseEvent, QShortcut, QIcon
 from PySide6.QtWidgets import QMainWindow, QApplication, QMessageBox, QStyle, QLabel
-from PySide6.QtMultimedia import QMediaPlayer, QAudioOutput
+from PySide6.QtMultimedia import QMediaPlayer, QAudioOutput, QVideoFrame
 from PySide6.QtMultimediaWidgets import QVideoWidget
 
 from tcbtextedit import TcbTextEdit
@@ -31,6 +31,10 @@ class MovieWindow(QVideoWidget):
 
     self.__ao = QAudioOutput(self)
     self.__mp = QMediaPlayer(self, audioOutput=self.__ao, videoOutput=self, source=QUrl.fromLocalFile(video_path))
+
+    self.__last_frame: QVideoFrame | None = None
+    self.__mp.videoSink().videoFrameChanged.connect(self.__on_frame)
+    self.__mp.play()
 
     self.__quit_key = QShortcut(QKeySequence(Qt.Key.Key_Q), self)
     self.__quit_key.activated.connect(self.__do_quit)
@@ -47,6 +51,17 @@ class MovieWindow(QVideoWidget):
       self.at2_toggle_play()
       return
     QVideoWidget.mousePressEvent(self, event)
+
+  @QtCore.Slot(QVideoFrame)
+  def __on_frame(self, frame: QVideoFrame):
+    if frame.isValid():
+      if self.__last_frame is None:
+        self.__mp.pause()
+      self.__last_frame = frame
+      return
+
+    if self.__last_frame is not None:
+      self.__mp.videoSink().setVideoFrame(self.__last_frame)
 
   @QtCore.Slot()
   def __do_quit(self):
