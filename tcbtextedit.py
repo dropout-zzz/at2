@@ -14,7 +14,10 @@ from PySide6.QtWidgets import QPlainTextEdit, QWidget
 TCB_TOKS = ('[sc]',  # "Scene change"
             '[nr]',  # "Narration start"
             '[ed]',  # "Ending theme"
-            '[fm]')  # "Fix me"
+            '[fm]',  # "Fix me"
+            '[ti]',  # "Title call"
+            '[ns]',  # "Narrator begin"
+            '[ne]')  # "Narrator stop"
 
 class TcbHighlighter(QSyntaxHighlighter):
   def __init__(self, document: QTextDocument):
