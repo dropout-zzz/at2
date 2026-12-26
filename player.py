@@ -305,9 +305,20 @@ class MainWindow(QMainWindow):
 
   @QtCore.Slot()
   def __do_save(self):
+    content = self.__ui.plainTextEdit.toPlainText()
+
+    if len(content) > 0 and content[-1] != '\n':
+      print('attempted to save without newline at EOF')
+      btn = QMessageBox.question(self, None, 'Missing newline at end of file. Continue saving?', defaultButton=QMessageBox.StandardButton.No)
+      if btn == QMessageBox.StandardButton.No:
+        print('canceled saving')
+        self.__ui.statusbar.showMessage('Canceled saving', timeout=2000)
+        return
+      print('contining to save without newline at EOF')
+
     try:
       with open(self.__file_path, 'w') as f:
-        f.write(self.__ui.plainTextEdit.toPlainText())
+        f.write(content)
     except OSError as e:
       QMessageBox.warning(self, None, f'Save failed: {e.strerror}')
       traceback.print_exc()
